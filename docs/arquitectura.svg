@@ -48,7 +48,7 @@
 <text x="331.0" y="685" font-size="11" fill="#94A3B8">sugerencias por participante</text>
 <g filter="url(#sh)"><rect x="705.0" y="641.0" width="220.0" height="58" rx="18" fill="#162033" stroke="#2088FF" stroke-width="2"/><circle cx="734.0" cy="670" r="17" fill="#2088FF"/><g transform="translate(734.0,670)"><circle r="9" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,-5 v5 l3.5,2.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g></g>
 <text x="761.0" y="668" font-size="13.5" font-weight="700" fill="#F1F5F9">Mantener activo</text>
-<text x="761.0" y="685" font-size="11" fill="#94A3B8">GET /health cada 10 min</text>
+<text x="761.0" y="685" font-size="11" fill="#94A3B8">GET /health L-V 11:30</text>
 <rect x="192.2" y="295.0" width="47.5" height="20" rx="10" fill="#0F172A" stroke="#7C8BA1" stroke-opacity=".7"/><text x="216.0" y="308.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="#E2E8F0">HTTPS</text>
 <rect x="548.3" y="260.0" width="88.3" height="20" rx="10" fill="#0F172A" stroke="#7C8BA1" stroke-opacity=".7"/><text x="592.5" y="273.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="#E2E8F0">fetch + token</text>
 <rect x="770.8" y="317.5" width="88.3" height="20" rx="10" fill="#0F172A" stroke="#7C8BA1" stroke-opacity=".7"/><text x="815.0" y="331.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="#E2E8F0">mismo proceso</text>
