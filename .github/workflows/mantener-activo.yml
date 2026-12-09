@@ -6,8 +6,7 @@
 name: Mantener API activa
 
 on:
-  schedule:
-    - cron: "30 16 * * 1-5" # 11:30 Bogotá (UTC-5), lunes a viernes
+  # Lo lanza el orquestador de horarios (Cloud Scheduler) a las 11:30, hora de Bogotá.
   workflow_dispatch:
 
 permissions: {}
