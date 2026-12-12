@@ -4,6 +4,11 @@
 # las IPs de PERMITIR_IPS (tu IP + IPs de salida de Render), nunca a 0.0.0.0/0.
 # Uso: PERMITIR_IPS="1.2.3.4 5.6.7.8" bash deploy/06_nlb_mysql.sh
 #      (reejecutarlo solo actualiza la lista de IPs permitidas)
+# OJO: reejecutarlo REEMPLAZA todas las reglas de entrada de la subred pública. PERMITIR_IPS debe incluir a
+# todos los clientes que usan esta base, también los de otros proyectos que la comparten; si falta alguno,
+# se queda sin conexión. Revisa las reglas actuales antes de ejecutarlo:
+#   oci network security-list get --security-list-id "$SL_PUBLICA" --query 'data."ingress-security-rules"'
+# Los clientes deben conectar siempre con TLS y verificar la CA de HeatWave (ver functions/api/db.py).
 set -euo pipefail
 cd "$(dirname "$0")"
 source <(tr -d '\r' < estado.env)
