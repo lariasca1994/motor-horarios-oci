@@ -173,7 +173,7 @@ def test_correos_con_el_nombre_visible(usuario, correos):
     mfa.enviar_codigo(usuario)
     asunto, texto, html = correos[-1][1:]
     assert NOMBRE in asunto and texto.startswith(NOMBRE) and texto.rstrip().endswith(NOMBRE)
-    assert html.startswith(f'<p style="font-weight:700;color:#00758F">{NOMBRE}')
+    assert html.startswith("<!doctype html>") and f">{NOMBRE}</div>" in html and "Correo automático de " + NOMBRE in html
 
     texto, html = main._correo_recuperacion("Ana <b>", "https://ejemplo.com/restablecer#x")
     assert texto.startswith(NOMBRE) and texto.rstrip().endswith(NOMBRE)

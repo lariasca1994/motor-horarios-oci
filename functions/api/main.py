@@ -287,14 +287,16 @@ def _correo_recuperacion(nombre: str, enlace: str):
     texto = (f"{mfa.EMISOR}\n\nHola {nombre},\n\nRecibimos una solicitud para restablecer la contraseña de tu cuenta "
              f"en {mfa.EMISOR}. Crea una nueva aquí (el enlace vence en 30 minutos y sirve una vez):\n\n"
              f"{enlace}\n\nSi no fuiste tú, ignora este correo: tu contraseña no cambia.\n\n— {mfa.EMISOR}")
-    html = (f'<p style="font-weight:700;color:#00758F">{mfa.EMISOR}</p>'
-            f"<p>Hola {escape(nombre)},</p><p>Recibimos una solicitud para restablecer la contraseña de tu "
-            f"cuenta en <strong>{mfa.EMISOR}</strong>.</p>"
-            f'<p><a href="{enlace}" style="background:#00758F;color:#fff;padding:10px 18px;'
-            f'border-radius:6px;text-decoration:none">Crear contraseña nueva</a></p>'
-            f"<p>El enlace vence en 30 minutos y sirve una sola vez. Si no fuiste tú, ignora este "
-            f"correo: tu contraseña no cambia.</p>"
-            f'<p style="font-size:12px;color:#5a6072">— {mfa.EMISOR}</p>')
+    from plantilla_correo import c_aviso, c_boton, c_marco, c_parrafo, c_titulo
+    html = c_marco(
+        f"Restablece tu contraseña · {mfa.EMISOR}", "Seguridad de tu cuenta",
+        "Crea una contraseña nueva; el enlace vence en 30 minutos.",
+        c_titulo("Crea una contraseña nueva")
+        + c_parrafo(f"Hola {escape(nombre)},")
+        + c_parrafo(f"Recibimos una solicitud para restablecer la contraseña de tu cuenta en <strong>{mfa.EMISOR}</strong>.")
+        + c_boton("Crear contraseña nueva", enlace)
+        + c_parrafo("El enlace vence en 30 minutos y sirve una sola vez.")
+        + c_aviso("Si no fuiste tú, ignora este correo: tu contraseña no cambia."))
     return texto, html
 
 

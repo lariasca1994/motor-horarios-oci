@@ -45,6 +45,62 @@ def _chip(texto: str, color: str, fondo: str) -> str:
             f'background:{fondo};">{escape(texto)}</span>')
 
 
+_MONO = "ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace"
+
+
+# ── Correos de cuenta (código y recuperación): marco común con componentes ──
+
+def c_titulo(texto: str) -> str:
+    return f'<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:700;color:{TEXTO};">{escape(texto)}</h1>'
+
+
+def c_parrafo(contenido_html: str) -> str:
+    return f'<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:{TEXTO};">{contenido_html}</p>'
+
+
+def c_codigo(codigo: str, minutos: int) -> str:
+    return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;"><tr>'
+            f'<td align="center" style="padding:22px 16px;background:{ACENTO_SUAVE};border:1px solid {BORDE};border-radius:12px;">'
+            f'<div style="font-family:{_MONO};font-size:34px;line-height:1.1;font-weight:700;letter-spacing:10px;'
+            f'padding-left:10px;color:{TEXTO};">{escape(codigo)}</div>'
+            f'<div style="margin-top:10px;font-size:12px;color:{TEXTO_SUAVE};">Vence en {minutos} minutos &middot; sirve una sola vez</div>'
+            '</td></tr></table>')
+
+
+def c_boton(texto: str, url: str) -> str:
+    u = escape(url, quote=True)
+    return ('<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 14px;"><tr>'
+            f'<td style="border-radius:8px;background:{ACENTO};"><a href="{u}" style="display:inline-block;padding:12px 24px;'
+            f'font-family:{FUENTE};font-size:15px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;'
+            f'border-radius:8px;">{escape(texto)}</a></td></tr></table>'
+            f'<p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:{TEXTO_SUAVE};word-break:break-all;">'
+            f'Si el botón no abre, copia este enlace en el navegador:<br><a href="{u}" style="color:{TEXTO_SUAVE};">{u}</a></p>')
+
+
+def c_aviso(texto: str) -> str:
+    return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 6px;"><tr>'
+            '<td style="padding:12px 14px;background:#fff8eb;border-left:3px solid #d97706;border-radius:6px;'
+            f'font-size:13px;line-height:1.55;color:{TEXTO};">&#128274; {escape(texto)}</td></tr></table>')
+
+
+def c_marco(asunto: str, subtitulo: str, previa: str, contenido: str) -> str:
+    """Marco de los correos de cuenta: misma cabecera y tarjeta que el de sugerencias."""
+    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>{escape(asunto)}</title></head>
+<body style="margin:0;padding:0;background:{FONDO};-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{escape(previa)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{FONDO};padding:32px 12px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:{SUPERFICIE};border:1px solid {BORDE};border-radius:14px;overflow:hidden;font-family:{FUENTE};color:{TEXTO};box-shadow:0 1px 2px rgba(31,36,48,.04),0 8px 24px rgba(31,36,48,.08);">
+<tr><td style="background:{ACENTO};padding:20px 32px;">
+  <div style="font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#cdeef5;">{NOMBRE}</div>
+  <div style="font-size:15px;color:#ffffff;margin-top:2px;">{escape(subtitulo)}</div>
+</td></tr>
+<tr><td style="padding:30px 32px 14px;">{contenido}</td></tr>
+<tr><td style="padding:18px 32px 24px;border-top:1px solid {BORDE};font-size:12px;line-height:1.6;color:{TEXTO_SUAVE};">
+  Correo automático de {NOMBRE}. No respondas a este mensaje.
+</td></tr>
+</table></td></tr></table></body></html>"""
+
+
 def html_sugerencias(nombre: str, reunion: dict, participantes: List[str], huecos: List[dict],
                      enlace: Optional[str]) -> str:
     titulo = escape(reunion["titulo"])
@@ -93,37 +149,46 @@ def html_sugerencias(nombre: str, reunion: dict, participantes: List[str], hueco
                     "</div>")
         resumen = "Revisamos la agenda de todos los participantes para esta reunión."
 
+    e = escape(enlace or "", quote=True)
     boton = ("" if not enlace else
-             f'<tr><td style="padding:8px 28px 8px;"><a href="{escape(enlace)}" '
-             f'style="display:inline-block;background:{ACENTO};color:#ffffff;text-decoration:none;'
-             f'font-weight:600;font-size:14px;padding:10px 22px;border-radius:8px;">'
-             "Ver la reunión y confirmar</a></td></tr>")
+             f'<tr><td style="padding:16px 32px 8px;">'
+             '<table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+             f'<td style="border-radius:8px;background:{ACENTO};"><a href="{e}" '
+             f'style="display:inline-block;padding:12px 24px;font-family:{FUENTE};font-size:15px;font-weight:600;'
+             'line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">Ver la reunión y confirmar</a>'
+             '</td></tr></table>'
+             f'<p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:{TEXTO_SUAVE};word-break:break-all;">'
+             f'Si el botón no abre, copia este enlace en el navegador:<br><a href="{e}" style="color:{TEXTO_SUAVE};">{e}</a></p>'
+             '</td></tr>')
+    previa = (f"{len(huecos)} {'horario sugerido' if len(huecos) == 1 else 'horarios sugeridos'} para {reunion['titulo']}"
+              if huecos else f"Sin horario común para {reunion['titulo']}")
 
-    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{titulo}</title></head>
-<body style="margin:0;padding:0;background:{FONDO};">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{FONDO};padding:24px 12px;">
+    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>{titulo}</title></head>
+<body style="margin:0;padding:0;background:{FONDO};-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{escape(previa)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{FONDO};padding:32px 12px;">
 <tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{SUPERFICIE};border:1px solid {BORDE};border-radius:10px;overflow:hidden;font-family:{FUENTE};color:{TEXTO};">
-<tr><td style="background:{ACENTO};padding:18px 28px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{SUPERFICIE};border:1px solid {BORDE};border-radius:14px;overflow:hidden;font-family:{FUENTE};color:{TEXTO};box-shadow:0 1px 2px rgba(31,36,48,.04),0 8px 24px rgba(31,36,48,.08);">
+<tr><td style="background:{ACENTO};padding:20px 32px;">
   <div style="font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#cdeef5;">{NOMBRE}</div>
   <div style="font-size:15px;color:#ffffff;margin-top:2px;">Sugerencias de horario para tu reunión</div>
 </td></tr>
-<tr><td style="padding:24px 28px 6px;">
+<tr><td style="padding:30px 32px 6px;">
   <p style="margin:0 0 10px;font-size:15px;">Hola {escape(nombre)},</p>
-  <h1 style="margin:0 0 10px;font-size:20px;line-height:1.35;color:{TEXTO};">{titulo}</h1>
+  <h1 style="margin:0 0 10px;font-size:22px;line-height:1.3;font-weight:700;color:{TEXTO};">{titulo}</h1>
   <div>{_chip(f"{duracion} min", ACENTO, ACENTO_SUAVE)}{_chip(f"{len(participantes)} participantes", ACENTO, ACENTO_SUAVE)}{_chip(f"{len(huecos)} opciones" if len(huecos) != 1 else "1 opción", ACENTO, ACENTO_SUAVE)}</div>
   <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:{TEXTO_SUAVE};">{resumen}</p>
 </td></tr>
-<tr><td style="padding:16px 28px 4px;">
+<tr><td style="padding:16px 32px 4px;">
   <div style="font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:{ACENTO};margin-bottom:10px;">Horarios sugeridos</div>
   {opciones}
 </td></tr>
-<tr><td style="padding:12px 28px 4px;">
+<tr><td style="padding:12px 32px 4px;">
   <div style="font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:{ACENTO};margin-bottom:10px;">Detalle de la reunión</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid {BORDE};border-radius:10px;border-collapse:separate;">{filas}</table>
 </td></tr>
 {boton}
-<tr><td style="padding:20px 28px 22px;border-top:1px solid {BORDE};font-size:12px;line-height:1.5;color:{TEXTO_SUAVE};">
+<tr><td style="padding:18px 32px 24px;border-top:1px solid {BORDE};font-size:12px;line-height:1.6;color:{TEXTO_SUAVE};">
   Aviso automático de {NOMBRE}. Cada participante recibe su propio correo; nadie ve la dirección de los demás.
 </td></tr>
 </table>
