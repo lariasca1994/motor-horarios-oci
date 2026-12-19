@@ -176,15 +176,21 @@ def _correo_codigo(codigo: str, minutos: int, recuperacion: bool):
         motivo = f"Tu código de verificación de {EMISOR} es:"
         cierre = "Si no intentaste ingresar, cambia tu contraseña."
     vence = f"Vence en {minutos} minutos y sirve una sola vez."
+    asunto = f"Recupera tu acceso · {EMISOR}" if recuperacion else f"Tu código de acceso · {EMISOR}"
 
     def contenido(nombre: str):
         texto = (f"{EMISOR}\n\nHola {nombre},\n\n{motivo} {codigo}\n\n{vence} {cierre}\n\n"
                  f"— {EMISOR}")
-        cuerpo = (f'<p style="font-weight:700;color:#00758F">{EMISOR}</p>'
-                  f"<p>Hola {html.escape(nombre)},</p><p>{motivo}</p>"
-                  f'<p style="font-size:28px;font-weight:700;letter-spacing:6px">{codigo}</p>'
-                  f"<p>{vence} {cierre}</p>"
-                  f'<p style="font-size:12px;color:#5a6072">— {EMISOR}</p>')
+        from plantilla_correo import c_aviso, c_codigo, c_marco, c_parrafo, c_titulo
+        cuerpo = c_marco(
+            asunto, "Seguridad de tu cuenta", vence,
+            c_titulo("Recupera el acceso a tu cuenta" if recuperacion else "Tu código de verificación")
+            + c_parrafo(f"Hola {html.escape(nombre)},")
+            + c_parrafo(html.escape(motivo))
+            + c_codigo(codigo, minutos)
+            + (c_parrafo("Al usarlo tendrás que configurar una app autenticadora nueva.") if recuperacion else "")
+            + c_aviso("Si no fuiste tú, cambia tu contraseña." if recuperacion
+                      else "Si no intentaste ingresar, cambia tu contraseña."))
         return texto, cuerpo
     return contenido
 
