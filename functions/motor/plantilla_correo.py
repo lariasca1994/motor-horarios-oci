@@ -152,21 +152,27 @@ def texto_sugerencias(nombre: str, reunion: dict, participantes: List[str], huec
 
 def telegram_sugerencias(reunion: dict, organizador: Optional[tuple], participantes: List[str],
                          huecos: List[dict]) -> str:
-    """Mismo contenido para Telegram (solo negrita, cursiva y enlaces; máx. 4.096 caracteres)."""
+    """Mismo contenido para Telegram (HTML de Telegram; máx. 4.096 caracteres). Todo dato de la base se escapa."""
+    medallas = ["🥇", "🥈", "🥉"]
     lineas = [
-        f"🗓️ <b>Horarios sugeridos</b> · {NOMBRE}",
-        f"<b>{escape(reunion['titulo'])}</b>",
+        f"🗓️ <b>{NOMBRE}</b> · <i>Horarios sugeridos</i>",
         "",
-        f"<b>Organiza:</b> {escape(organizador[0]) if organizador else '—'}",
-        f"<b>Participantes:</b> {escape(', '.join(participantes))}",
-        f"<b>Duración:</b> {reunion['duracion_min']} minutos",
+        f"📌 <b>{escape(reunion['titulo'])}</b>",
         "",
+        f"▸ <b>Organiza:</b> {escape(organizador[0]) if organizador else '—'}",
+        f"▸ <b>Duración:</b> {reunion['duracion_min']} minutos",
+        f"▸ <b>Participantes ({len(participantes)}):</b>",
+        f"<blockquote expandable>{escape(', '.join(participantes))}</blockquote>",
     ]
     if not huecos:
-        lineas.append("⚠️ No hay ningún horario en el que todos estén libres dentro de la ventana indicada.")
+        lineas += ["⚠️ <b>Sin horario común</b>",
+                   "<i>No hay ningún horario en el que todos estén libres dentro de la ventana indicada.</i>"]
+    else:
+        lineas.append("<b>Opciones</b>")
     for i, h in enumerate(huecos, 1):
         calif, _, _ = _calificacion(h["score"])
-        lineas.append(f"{'⭐' if i == 1 else '•'} <b>Opción {i}</b>{' (recomendada)' if i == 1 else ''}: "
-                      f"{escape(fecha_larga(h['inicio']))}, {h['inicio']:%H:%M} – {h['fin']:%H:%M} "
-                      f"· {calif}, puntaje {h['score']}")
+        icono = medallas[i - 1] if i <= len(medallas) else "▫️"
+        lineas.append(f"{icono} <b>{escape(fecha_larga(h['inicio']).capitalize())}</b>"
+                      f"{' · <i>recomendada</i>' if i == 1 else ''}")
+        lineas.append(f"      <code>{h['inicio']:%H:%M} – {h['fin']:%H:%M}</code> · {calif} ({h['score']} pts)")
     return "\n".join(lineas)[:4000]
